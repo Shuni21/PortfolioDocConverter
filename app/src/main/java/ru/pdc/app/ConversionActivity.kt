@@ -107,12 +107,16 @@ class ConversionActivity : AppCompatActivity() {
         AppNotifications.cancel(this)
 
         val settings = AppSettings(this)
-        settings.lastPortfolioPath = result.root.absolutePath
-        settings.lastPortfolioDate = System.currentTimeMillis()
-        settings.lastPortfolioCount = result.succeeded
-        settings.lastPortfolioSize = result.bytesAfter
-        settings.lastPortfolioGroup = Session.group
-        settings.lastPortfolioFio = Session.fio
+        settings.addPortfolioToHistory(
+            AppSettings.PortfolioHistoryEntry(
+                path = result.root.absolutePath,
+                date = System.currentTimeMillis(),
+                count = result.succeeded,
+                size = result.bytesAfter,
+                group = Session.group,
+                fio = Session.fio
+            )
+        )
 
         Session.result = result
         startActivity(

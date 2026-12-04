@@ -7,6 +7,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
 import java.util.Locale
+import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -60,32 +61,51 @@ class PortfolioProcessor(private val context: Context) {
         inputs: List<Input>,
         onProgress: (Int, String) -> Unit
     ): Result {
-        val root = File(context.cacheDir, "portfolio").apply { deleteRecursively(); mkdirs() }
-        val staging = File(root, ".staging").apply { mkdirs() }
+        val portfoliosDirectory = File(context.filesDir, "portfolios")
+        if (!portfoliosDirectory.exists() && !portfoliosDirectory.mkdirs()) {
+            throw IllegalStateException("Не удалось создать папку для портфолио")
+        }
+        val root = File(
+            portfoliosDirectory,
+            "portfolio_${System.currentTimeMillis()}_${UUID.randomUUID()}"
+        )
+        if (!root.mkdirs()) {
+            throw IllegalStateException("Не удалось создать папку нового портфолио")
+        }
+        val staging = File(root, ".staging")
+        if (!staging.mkdir()) {
+            root.deleteRecursively()
+            throw IllegalStateException("Не удалось подготовить временную папку")
+        }
 
         val reports = ArrayList<FileReport>(inputs.size)
         var bytesBefore = 0L
         var bytesAfter = 0L
         var succeeded = 0
 
-        inputs.forEachIndexed { index, input ->
-            val percent = 10 + (index * 80) / inputs.size.coerceAtLeast(1)
-            onProgress(percent, "Обрабатываем ${input.displayName}")
+        try {
+            inputs.forEachIndexed { index, input ->
+                val percent = 10 + (index * 80) / inputs.size.coerceAtLeast(1)
+                onProgress(percent, "Обрабатываем ${input.displayName}")
 
-            val report = convertOne(group, fio, template, compressionLevel, input, root, staging)
-            reports.add(report)
-            bytesBefore += report.bytesBefore
-            bytesAfter += report.bytesAfter
-            if (report.error == null) succeeded++
+                val report = convertOne(group, fio, template, compressionLevel, input, root, staging)
+                reports.add(report)
+                bytesBefore += report.bytesBefore
+                bytesAfter += report.bytesAfter
+                if (report.error == null) succeeded++
+            }
+
+            onProgress(92, "Завершаем обработку файлов")
+            staging.deleteRecursively()
+
+            onProgress(96, "Формируем дерево портфолио")
+            val nodes = buildTree(root, depth = 0)
+            onProgress(100, "Готово")
+            return Result(root, nodes, inputs.size, succeeded, reports, bytesBefore, bytesAfter)
+        } catch (error: Throwable) {
+            root.deleteRecursively()
+            throw error
         }
-
-        onProgress(92, "Завершаем обработку файлов")
-        staging.deleteRecursively()
-
-        onProgress(96, "Формируем дерево портфолио")
-        val nodes = buildTree(root, depth = 0)
-        onProgress(100, "Готово")
-        return Result(root, nodes, inputs.size, succeeded, reports, bytesBefore, bytesAfter)
     }
 
     private fun convertOne(
@@ -204,7 +224,7 @@ class PortfolioProcessor(private val context: Context) {
             }
         }
 
-        /** Упаковывает каталог в ZIP (включая текстовый отчёт). */
+        /** Упаковывает каталог в ZIP. */
         fun zipDirectory(source: File, target: OutputStream) {
             ZipOutputStream(target.buffered()).use { zip ->
                 zipDirectory(source, source, zip)

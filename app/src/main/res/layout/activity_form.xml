@@ -47,6 +47,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="text"
                         android:maxLength="40"
+                        android:hint="@string/form_group_hint"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_secondary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -74,6 +75,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="text"
                         android:maxLength="60"
+                        android:hint="@string/form_fio_hint"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_secondary" />
                 </com.google.android.material.textfield.TextInputLayout>

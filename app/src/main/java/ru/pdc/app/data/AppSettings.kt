@@ -3,12 +3,24 @@ package ru.pdc.app.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Настройки приложения: сжатие PDF, шаблон имени файла, тема
- * и метаданные последнего портфолио.
+ * и история созданных портфолио.
  */
 class AppSettings(context: Context) {
+
+    data class PortfolioHistoryEntry(
+        val path: String,
+        val date: Long,
+        val count: Int,
+        val size: Long,
+        val group: String,
+        val fio: String
+    )
 
     private val prefs: SharedPreferences =
         context.getSharedPreferences("portfolio_settings", Context.MODE_PRIVATE)
@@ -50,8 +62,66 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_LAST_FIO, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_FIO, value).apply()
 
+    val portfolioHistory: List<PortfolioHistoryEntry>
+        get() {
+            val stored = prefs.getString(KEY_HISTORY, null)
+            if (stored == null) {
+                val legacyPath = lastPortfolioPath
+                return if (!legacyPath.isNullOrBlank() && lastPortfolioCount > 0) {
+                    listOf(
+                        PortfolioHistoryEntry(
+                            legacyPath,
+                            lastPortfolioDate,
+                            lastPortfolioCount,
+                            lastPortfolioSize,
+                            lastPortfolioGroup,
+                            lastPortfolioFio
+                        )
+                    )
+                } else {
+                    emptyList()
+                }
+            }
+
+            return try {
+                val array = JSONArray(stored)
+                (0 until array.length()).map { index ->
+                    val item = array.getJSONObject(index)
+                    PortfolioHistoryEntry(
+                        path = item.getString("path"),
+                        date = item.getLong("date"),
+                        count = item.getInt("count"),
+                        size = item.getLong("size"),
+                        group = item.getString("group"),
+                        fio = item.getString("fio")
+                    )
+                }.sortedByDescending { it.date }
+            } catch (error: JSONException) {
+                throw IllegalStateException("Не удалось прочитать историю портфолио", error)
+            }
+        }
+
+    fun addPortfolioToHistory(entry: PortfolioHistoryEntry) {
+        val updated = (listOf(entry) + portfolioHistory.filterNot { it.path == entry.path })
+            .sortedByDescending { it.date }
+        val array = JSONArray()
+        updated.forEach { item ->
+            array.put(
+                JSONObject()
+                    .put("path", item.path)
+                    .put("date", item.date)
+                    .put("count", item.count)
+                    .put("size", item.size)
+                    .put("group", item.group)
+                    .put("fio", item.fio)
+            )
+        }
+        prefs.edit().putString(KEY_HISTORY, array.toString()).apply()
+    }
+
     fun clearLastPortfolioHistory() {
         prefs.edit()
+            .remove(KEY_HISTORY)
             .remove(KEY_LAST_PATH)
             .remove(KEY_LAST_DATE)
             .remove(KEY_LAST_COUNT)
@@ -89,5 +159,6 @@ class AppSettings(context: Context) {
         private const val KEY_LAST_SIZE = "last_size"
         private const val KEY_LAST_GROUP = "last_group"
         private const val KEY_LAST_FIO = "last_fio"
+        private const val KEY_HISTORY = "portfolio_history"
     }
 }

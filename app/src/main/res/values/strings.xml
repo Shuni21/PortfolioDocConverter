@@ -15,19 +15,19 @@
     <string name="main_title">Создайте своё портфолио</string>
     <string name="main_subtitle">Добавьте документы DOCX и PDF, а приложение распределит их по дисциплинам</string>
     <string name="main_create">Создать портфолио</string>
-    <string name="main_last">Последнее портфолио</string>
+    <string name="main_history_title">История портфолио</string>
     <string name="main_last_empty">Ещё ничего не создано</string>
     <string name="main_last_empty_hint">Выберите DOCX-файлы — приложение само разложит их по структуре</string>
-    <string name="main_clear_history">Убрать из истории</string>
-    <string name="main_clear_history_confirm">Убрать последнее портфолио из истории? Созданные файлы останутся в памяти приложения.</string>
+    <string name="main_clear_history">Очистить историю</string>
+    <string name="main_clear_history_confirm">Очистить историю портфолио? Созданные файлы останутся в памяти приложения.</string>
     <string name="main_format">Поддерживается формат .docx. Файлы .doc не поддерживаются.</string>
 
     <!-- Форма -->
     <string name="form_title">Новое портфолио</string>
     <string name="form_group">Группа</string>
-    <string name="form_group_hint">Например: ИС-21</string>
+    <string name="form_group_hint">Например: ПЕ-31б</string>
     <string name="form_fio">Фамилия И.О.</string>
-    <string name="form_fio_hint">Например: Иванов И.И.</string>
+    <string name="form_fio_hint">Например: Иванов ИО</string>
     <string name="form_files">Прикрепленные файлы</string>
     <string name="form_add_files">Добавить файлы</string>
     <string name="form_empty">Файлы ещё не выбраны</string>
