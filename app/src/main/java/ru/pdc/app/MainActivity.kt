@@ -1,75 +1,103 @@
 package ru.pdc.app
 
-import android.net.Uri
+import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import ru.pdc.app.convert.PortfolioProcessor
+import ru.pdc.app.data.AppSettings
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var btnSelectFiles: MaterialButton
-    private lateinit var btnStart: MaterialButton
-    private lateinit var tvSelectedCount: TextView
-    private lateinit var rvFiles: RecyclerView
-
-    private val selectedUris = mutableListOf<Uri>()
-    private lateinit var adapter: FilesAdapter
-
-    // Выбор нескольких файлов
-    private val openDocuments = registerForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments()
-    ) { uris ->
-        if (uris.isNotEmpty()) {
-            selectedUris.clear()
-            selectedUris.addAll(uris)
-            updateUI()
-        }
-    }
+    private lateinit var settings: AppSettings
+    private lateinit var cardLast: MaterialCardView
+    private lateinit var tvLastName: TextView
+    private lateinit var tvLastInfo: TextView
+    private lateinit var btnClearHistory: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Находим элементы
-        btnSelectFiles = findViewById(R.id.btnSelectFiles)
-        btnStart = findViewById(R.id.btnStart)
-        tvSelectedCount = findViewById(R.id.tvSelectedCount)
-        rvFiles = findViewById(R.id.rvFiles)
+        settings = AppSettings(this)
+        cardLast = findViewById(R.id.cardLast)
+        tvLastName = findViewById(R.id.tvLastName)
+        tvLastInfo = findViewById(R.id.tvLastInfo)
+        btnClearHistory = findViewById(R.id.btnClearHistory)
 
-        // Настраиваем список
-        adapter = FilesAdapter(selectedUris)
-        rvFiles.layoutManager = LinearLayoutManager(this)
-        rvFiles.adapter = adapter
+        findViewById<MaterialButton>(R.id.btnCreate).setOnClickListener {
+            startActivity(Intent(this, FormActivity::class.java))
+        }
 
-        // Кнопка выбора файлов
-        btnSelectFiles.setOnClickListener {
-            openDocuments.launch(
-                arrayOf(
-                    "application/msword", // .doc
-                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document" // .docx
-                )
+        findViewById<android.widget.ImageButton>(R.id.btnSettings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        cardLast.setOnClickListener {
+            val path = settings.lastPortfolioPath ?: return@setOnClickListener
+            val directory = File(path)
+            if (!directory.exists()) return@setOnClickListener
+            startActivity(
+                Intent(this, ResultActivity::class.java)
+                    .putExtra(ResultActivity.EXTRA_PATH, path)
             )
         }
 
-        // Кнопка "Начать обработку" (пока просто заглушка)
-        btnStart.setOnClickListener {
-            // TODO: здесь позже будет запуск обработки
-            // startProcessing(selectedUris)
+        btnClearHistory.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setMessage(R.string.main_clear_history_confirm)
+                .setPositiveButton(R.string.action_delete) { _, _ ->
+                    settings.clearLastPortfolioHistory()
+                    renderLastPortfolio()
+                }
+                .setNegativeButton(R.string.action_cancel, null)
+                .show()
         }
     }
 
-    private fun updateUI() {
-        if (selectedUris.isEmpty()) {
-            tvSelectedCount.text = "Файлы ещё не выбраны"
-            btnStart.isEnabled = false
-        } else {
-            tvSelectedCount.text = "Выбрано файлов: ${selectedUris.size}"
-            btnStart.isEnabled = true
+    override fun onResume() {
+        super.onResume()
+        renderLastPortfolio()
+    }
+
+    private fun renderLastPortfolio() {
+        val path = settings.lastPortfolioPath
+        val directory = path?.let { File(it) }
+        if (path == null || directory == null || !directory.exists() || settings.lastPortfolioCount == 0) {
+            tvLastName.setText(R.string.main_last_empty)
+            tvLastInfo.setText(R.string.main_last_empty_hint)
+            cardLast.alpha = 0.65f
+            cardLast.isClickable = false
+            btnClearHistory.visibility = android.view.View.GONE
+            return
         }
-        adapter.notifyDataSetChanged()
+
+        cardLast.alpha = 1f
+        cardLast.isClickable = true
+        btnClearHistory.visibility = android.view.View.VISIBLE
+
+        val label = listOf(settings.lastPortfolioGroup, settings.lastPortfolioFio)
+            .filter { it.isNotBlank() }
+            .joinToString(" · ")
+        tvLastName.text = label.ifBlank { directory.name }
+
+        val date = settings.lastPortfolioDate
+            .takeIf { it > 0 }
+            ?.let { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(it)) }
+            .orEmpty()
+
+        val parts = listOf(
+            "${settings.lastPortfolioCount} файл(ов)",
+            PortfolioProcessor.formatSize(settings.lastPortfolioSize),
+            date
+        ).filter { it.isNotBlank() }
+        tvLastInfo.text = parts.joinToString(" · ")
     }
 }

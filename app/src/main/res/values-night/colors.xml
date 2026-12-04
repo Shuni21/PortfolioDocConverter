@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тёмная фиолетовая тема (по макетам) -->
+    <color name="bg_primary">#17112B</color>
+    <color name="surface_card">#221C3D</color>
+    <color name="surface_secondary">#2C2450</color>
+    <color name="text_primary">#F4F1FF</color>
+    <color name="text_secondary">#A79FCB</color>
+    <color name="stroke_line">#3A3160</color>
+    <color name="divider">#3A3160</color>
+    <color name="button_label">#17112B</color>
+    <color name="button_label_dark">#FFFFFF</color>
+    <color name="on_accent_blue">#17112B</color>
+
+    <!-- Акценты тёмной темы -->
+    <color name="accent_violet">#7C6CF0</color>
+    <color name="accent_blue">#A6E4FF</color>
+    <color name="success_green">#6EE7B7</color>
+    <color name="error_red">#FF8A80</color>
+
+    <!-- Иконки и элементы тёмной темы -->
+    <color name="icon_accent">#7C6CF0</color>
+    <color name="icon_back">#A6E4FF</color>
+    <color name="icon_file">#7C6CF0</color>
+    <color name="icon_settings">#7C6CF0</color>
+    <color name="icon_palette">#7C6CF0</color>
+    <color name="icon_folder">#7C6CF0</color>
+    <color name="icon_tree">#A6E4FF</color>
+    <color name="field_stroke">#3A3160</color>
+    <color name="settings_heading">#5FB3C4</color>
+
+    <!-- Карточка «Последнее портфолио» -->
+    <color name="last_card_bg">#2C2450</color>
+    <color name="last_card_text">#F4F1FF</color>
+    <color name="last_card_folder">#7C6CF0</color>
+    <color name="last_card_icon">#A6E4FF</color>
+</resources>

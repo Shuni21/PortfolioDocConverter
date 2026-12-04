@@ -8,6 +8,9 @@ appcompat = "1.8.0"
 material = "1.14.0"
 activityKtx = "1.13.0"
 constraintlayout = "2.2.2"
+poi = "5.5.1"
+itextAndroid = "7.2.5"
+staxApi = "1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -18,7 +21,11 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "poi" }
+itext-kernel = { group = "com.itextpdf.android", name = "kernel-android", version.ref = "itextAndroid" }
+itext-io = { group = "com.itextpdf.android", name = "io-android", version.ref = "itextAndroid" }
+itext-layout = { group = "com.itextpdf.android", name = "layout-android", version.ref = "itextAndroid" }
+stax-api = { group = "javax.xml.stream", name = "stax-api", version.ref = "staxApi" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-

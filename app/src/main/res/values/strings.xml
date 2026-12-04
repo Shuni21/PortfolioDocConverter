@@ -1,3 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PortfolioDocConverter</string>
+
+    <!-- Общее -->
+    <string name="action_back">Назад</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_ok">ОК</string>
+    <string name="action_rename">Переименовать</string>
+    <string name="action_move">Переместить в папку…</string>
+    <string name="action_delete">Удалить</string>
+
+    <!-- Главный экран -->
+    <string name="main_title">Создайте своё портфолио</string>
+    <string name="main_subtitle">Добавьте документы DOCX и PDF, а приложение распределит их по дисциплинам</string>
+    <string name="main_create">Создать портфолио</string>
+    <string name="main_last">Последнее портфолио</string>
+    <string name="main_last_empty">Ещё ничего не создано</string>
+    <string name="main_last_empty_hint">Выберите DOCX-файлы — приложение само разложит их по структуре</string>
+    <string name="main_clear_history">Убрать из истории</string>
+    <string name="main_clear_history_confirm">Убрать последнее портфолио из истории? Созданные файлы останутся в памяти приложения.</string>
+    <string name="main_format">Поддерживается формат .docx. Файлы .doc не поддерживаются.</string>
+
+    <!-- Форма -->
+    <string name="form_title">Новое портфолио</string>
+    <string name="form_group">Группа</string>
+    <string name="form_group_hint">Например: ИС-21</string>
+    <string name="form_fio">Фамилия И.О.</string>
+    <string name="form_fio_hint">Например: Иванов И.И.</string>
+    <string name="form_files">Прикрепленные файлы</string>
+    <string name="form_add_files">Добавить файлы</string>
+    <string name="form_empty">Файлы ещё не выбраны</string>
+    <string name="form_done">Готово</string>
+    <string name="form_error_group">Укажите группу</string>
+    <string name="form_error_fio">Укажите фамилию и инициалы</string>
+    <string name="form_error_files">Добавьте хотя бы один файл</string>
+
+    <!-- Конвертация -->
+    <string name="convert_title">Конвертация</string>
+    <string name="convert_start">Готовим файлы…</string>
+    <string name="convert_docx">DOCX</string>
+    <string name="convert_pdf">PDF</string>
+    <string name="convert_notification_channel">Обработка портфолио</string>
+    <string name="convert_notification_title">Конвертация портфолио</string>
+
+    <!-- Результат -->
+    <string name="result_title">Портфолио готово</string>
+    <string name="result_disciplines">Дисциплины</string>
+    <string name="result_documents">Документов</string>
+    <string name="result_size">Размер</string>
+    <string name="result_errors">Ошибки</string>
+    <string name="result_size_before">Было</string>
+    <string name="result_size_after">Стало</string>
+    <string name="result_tree">Структура папок</string>
+    <string name="result_tree_hint">Нажмите на папку — переименовать, на файл — перенести или удалить</string>
+    <string name="result_download">Скачать портфолио</string>
+    <string name="result_home">На главную</string>
+    <string name="result_move_title">Переместить «%1$s» в папку:</string>
+    <string name="result_rename_folder">Переименовать папку</string>
+    <string name="result_rename_hint">Новое название</string>
+    <string name="result_delete_file">Удалить файл «%1$s»?</string>
+    <string name="result_delete_folder">Удалить папку «%1$s» со всем содержимым?</string>
+    <string name="result_error_exists">Такое название уже существует</string>
+    <string name="result_error_rename">Не удалось переименовать</string>
+    <string name="result_error_move">Не удалось переместить файл</string>
+    <string name="result_error_delete">Не удалось удалить</string>
+    <string name="result_moved">Файл перемещён</string>
+    <string name="result_root_folder">Корень портфолио</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_compression">Сжатие PDF</string>
+    <string name="settings_level">Уровень сжатия</string>
+    <string name="settings_max_quality">Макс. качество</string>
+    <string name="settings_max_compress">Макс. сжатие</string>
+    <string name="settings_compression_hint">Уровень 0 — без сжатия, 9 — максимальное</string>
+    <string name="settings_rules">Правила разбора имён</string>
+    <string name="settings_template">Шаблон имени файла</string>
+    <string name="settings_template_hint">Группа_ФИО_Дисциплина_Тип</string>
+    <string name="settings_template_error">В шаблоне должны быть хотя бы два элемента через «_»</string>
+    <string name="settings_theme_card">Оформление</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_saved">Сохранено</string>
+
+    <!-- Ошибки -->
+    <string name="error_read_file">Не удалось прочитать файл</string>
+    <string name="error_not_docx">Поддерживаются файлы .docx и .pdf</string>
+    <string name="form_error_rename">Нужно переделать: %1$d файл(ов) с типом «ПР» — укажите ПЗ (Практические занятия)</string>
+    <string name="error_conversion">Ошибка конвертации</string>
+    <string name="error_unknown">Неизвестная ошибка</string>
 </resources>

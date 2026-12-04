@@ -2,4 +2,40 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Светлая тема (по макету): голубовато-серый фон, белые карточки, тил-акцент -->
+    <color name="bg_primary">#DCE4E6</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_secondary">#E4EBEC</color>
+    <color name="text_primary">#17262B</color>
+    <color name="text_secondary">#56696F</color>
+    <color name="stroke_line">#D3DBDC</color>
+    <color name="divider">#3D4E52</color>
+    <color name="button_label">#FFFFFF</color>
+    <color name="button_label_dark">#FFFFFF</color>
+    <!-- Текст/иконки на тил-кнопке -->
+    <color name="on_accent_blue">#FFFFFF</color>
+
+    <!-- Акценты (ночные значения — в values-night) -->
+    <color name="accent_violet">#17262B</color>
+    <color name="accent_blue">#4E7C88</color>
+    <color name="success_green">#2E7D32</color>
+    <color name="error_red">#C62828</color>
+
+    <!-- Иконки и элементы, различающиеся по теме -->
+    <color name="icon_accent">#4E7C88</color>
+    <color name="icon_back">#17262B</color>
+    <color name="icon_file">#17262B</color>
+    <color name="icon_settings">#2F7F73</color>
+    <color name="icon_palette">#1F5F55</color>
+    <color name="icon_folder">#17262B</color>
+    <color name="icon_tree">#17262B</color>
+    <color name="field_stroke">#4E7C88</color>
+    <color name="settings_heading">#2F8095</color>
+
+    <!-- Карточка «Последнее портфолио» -->
+    <color name="last_card_bg">#4E7C88</color>
+    <color name="last_card_text">#FFFFFF</color>
+    <color name="last_card_folder">#FFFFFF</color>
+    <color name="last_card_icon">#FFFFFF</color>
 </resources>

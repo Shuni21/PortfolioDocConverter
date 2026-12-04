@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Контурный документ (для строки DOCX → PDF и строки шаблона имён). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M14,3H6.5C5.67,3 5,3.67 5,4.5v15C5,20.33 5.67,21 6.5,21h11c0.83,0 1.5,-0.67 1.5,-1.5V8L14,3Z"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.8"
+      android:fillColor="#00000000"
+      android:strokeColor="@color/icon_file"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M14,3v4.5c0,0.55 0.45,1 1,1h4"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.8"
+      android:fillColor="#00000000"
+      android:strokeColor="@color/icon_file"
+      android:strokeLineCap="round"/>
+</vector>

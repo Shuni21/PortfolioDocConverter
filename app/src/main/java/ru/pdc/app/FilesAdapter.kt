@@ -1,30 +1,28 @@
 package ru.pdc.app
 
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
+/** Список добавленных в портфолио файлов. */
 class FilesAdapter(
-    private val files: List<Uri>
+    private val files: List<String>
 ) : RecyclerView.Adapter<FilesAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val textView: TextView = view.findViewById(android.R.id.text1)
+        val name: TextView = view.findViewById(R.id.tvFileName)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(android.R.layout.simple_list_item_1, parent, false)
+            .inflate(R.layout.item_file, parent, false)
         return ViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val uri = files[position]
-        // Показываем имя файла (последнюю часть пути)
-        holder.textView.text = uri.lastPathSegment ?: "Файл ${position + 1}"
+        holder.name.text = files[position]
     }
 
     override fun getItemCount() = files.size
