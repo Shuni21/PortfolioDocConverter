@@ -39,6 +39,7 @@ class ConversionActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         btnCancel = findViewById(R.id.btnCancel)
 
+        AppNotifications.cancelCompleted(this)
         requestNotificationPermission()
 
         btnCancel.setOnClickListener {
@@ -119,10 +120,38 @@ class ConversionActivity : AppCompatActivity() {
         )
 
         Session.result = result
-        startActivity(
-            Intent(this, ResultActivity::class.java)
-                .putExtra(ResultActivity.EXTRA_PATH, result.root.absolutePath)
+        val resultIntent = Intent(this, ResultActivity::class.java)
+            .putExtra(ResultActivity.EXTRA_PATH, result.root.absolutePath)
+        val contentIntent = android.app.PendingIntent.getActivity(
+            this,
+            0,
+            resultIntent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                android.app.PendingIntent.FLAG_IMMUTABLE
         )
+        val doneText = buildString {
+            append(
+                getString(
+                    R.string.convert_notification_done_text,
+                    result.succeeded,
+                    result.total
+                )
+            )
+            if (result.renamedCount > 0) {
+                append('\n')
+                append(
+                    getString(
+                        R.string.convert_notification_renamed,
+                        result.renamedCount
+                    )
+                )
+            }
+        }
+        AppNotifications.notifyCompleted(
+            this,
+            AppNotifications.completed(this, doneText, contentIntent)
+        )
+        startActivity(resultIntent)
         finish()
     }
 

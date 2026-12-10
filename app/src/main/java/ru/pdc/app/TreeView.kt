@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
-import android.text.TextUtils
+import android.os.SystemClock
 import android.text.TextPaint
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -13,7 +13,6 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.widget.ScrollView
 import androidx.core.content.ContextCompat
-import ru.pdc.app.convert.PortfolioProcessor
 
 /**
  * Дерево портфолио с пунктирными связями, как на макете:
@@ -40,6 +39,7 @@ class TreeView @JvmOverloads constructor(
         set(value) {
             field = value
             pressed = -1
+            marqueeStart = SystemClock.uptimeMillis()
             requestLayout()
             invalidate()
         }
@@ -54,7 +54,6 @@ class TreeView @JvmOverloads constructor(
     private val padStart = 14f * density
     private val padEnd = 12f * density
     private val textGap = 10f * density
-    private val sizeGap = 14f * density
 
     private var pressed = -1
     private var downY = 0f
@@ -62,19 +61,17 @@ class TreeView @JvmOverloads constructor(
     private var scrolling = false
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
+    // Бегущая строка для длинных названий: пауза в начале, прокрутка, пауза в конце.
+    private val marqueeSpeed = 38f * density // пикселей в секунду
+    private val marqueeStartPause = 1200L
+    private val marqueeEndPause = 700L
+    private var marqueeStart = SystemClock.uptimeMillis()
+
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.text_primary)
         textSize = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
             22f,
-            resources.displayMetrics
-        )
-    }
-    private val sizePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.text_secondary)
-        textSize = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_SP,
-            15f,
             resources.displayMetrics
         )
     }
@@ -142,6 +139,8 @@ class TreeView @JvmOverloads constructor(
         canvas.drawPath(path, dashPaint)
 
         // Иконки и подписи
+        var needsMarquee = false
+        val now = SystemClock.uptimeMillis()
         rows.forEachIndexed { index, row ->
             val top = paddingTop + index * rowHeight
             val iconLeft = padStart + row.depth * step
@@ -170,29 +169,32 @@ class TreeView @JvmOverloads constructor(
             val available = width - textX - padEnd
             if (available <= 0f) return@forEachIndexed
 
-            val sizeText =
-                if (!row.isDirectory && row.size > 0) {
-                    "     ${PortfolioProcessor.formatSize(row.size)}"
-                } else {
-                    ""
-                }
-            val sizeWidth = if (sizeText.isEmpty()) 0f else sizePaint.measureText(sizeText)
-
-            val nameMax = if (sizeText.isEmpty()) available else available - sizeWidth - sizeGap
-            val shownName =
-                if (nameMax > 0f) {
-                    TextUtils.ellipsize(row.name, textPaint, nameMax, TextUtils.TruncateAt.END).toString()
-                } else {
-                    TextUtils.ellipsize(row.name, textPaint, available, TextUtils.TruncateAt.END).toString()
-                }
-            val nameWidth = textPaint.measureText(shownName)
+            val fullWidth = textPaint.measureText(row.name)
             val baseline = top + rowHeight / 2 - (textPaint.descent() + textPaint.ascent()) / 2
-            canvas.drawText(shownName, textX, baseline, textPaint)
 
-            if (sizeText.isNotEmpty() && nameMax > 0f) {
-                canvas.drawText(sizeText, textX + nameWidth + sizeGap, baseline, sizePaint)
+            if (fullWidth > available) {
+                // Название не помещается — запускаем бегущую строку.
+                needsMarquee = true
+                val overflow = fullWidth - available
+                val durationMs = (overflow / marqueeSpeed * 1000f).toLong()
+                val cycleMs = marqueeStartPause + durationMs + marqueeEndPause
+                val t = (now - marqueeStart) % cycleMs
+                val offset = when {
+                    t < marqueeStartPause -> 0f
+                    t < marqueeStartPause + durationMs ->
+                        (t - marqueeStartPause) / 1000f * marqueeSpeed
+                    else -> overflow
+                }.coerceIn(0f, overflow)
+
+                canvas.save()
+                canvas.clipRect(textX, top + 2f, textX + available, top + rowHeight - 2f)
+                canvas.drawText(row.name, textX - offset, baseline, textPaint)
+                canvas.restore()
+            } else {
+                canvas.drawText(row.name, textX, baseline, textPaint)
             }
         }
+        if (needsMarquee) postInvalidateOnAnimation()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

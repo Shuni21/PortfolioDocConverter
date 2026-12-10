@@ -1,12 +1,9 @@
 package ru.pdc.app.convert
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
-
 /**
  * Правила раскладки: тип работы → папка, «Награждения» на уровне ФИО,
  * отказ для «ПР».
@@ -103,17 +100,41 @@ class PortfolioLayoutTest {
         assertEquals(listOf("ПЕ-31б", "Семенюта КА", "Награждения"), result.path)
     }
 
-    // --- тип «ПР» --------------------------------------------------------
+    // --- тип «ПР» обрабатывается как «ПЗ» --------------------------------
 
     @Test
-    fun prTypeNeedsRework() {
-        assertNull(layout("ПЕ-31б_Семенюта КА_ФТС_ПР3.docx"))
-        assertTrue(WorkType.isRejected("ПР"))
-        assertTrue(WorkType.isRejected("ПР3"))
-        assertFalse(WorkType.isRejected("ПЗ5"))
+    fun prTypeTreatedAsPz() {
+        val result = layout("ПЕ-31б_Семенюта КА_ФТС_ПР3.docx")!!
+        assertEquals("ФТС", result.discipline)
+        assertEquals("Практические занятия", result.typeFolder)
+        assertEquals(
+            listOf("ПЕ-31б", "Семенюта КА", "ФТС", "Практические занятия"),
+            result.path
+        )
+
+        assertEquals("ПЗ", WorkType.code("ПР"))
+        assertEquals("ПЗ", WorkType.code("ПР3"))
+        assertEquals("ПЗ", WorkType.code("ПЗ5"))
         assertNotNull(WorkType.code("УП_Дневник"))
         assertEquals("УП", WorkType.code("УП_Дневник"))
         assertNull(WorkType.folder("Дневник"))
+    }
+
+    @Test
+    fun prInFileNameRenamedToPz() {
+        assertEquals(
+            "ПЕ-31б_Семенюта КА_ФТС_ПЗ3.docx",
+            WorkType.fixFileName("ПЕ-31б_Семенюта КА_ФТС_ПР3.docx", "ПР3")
+        )
+        assertEquals(
+            "ПЕ-31б_Семенюта КА_ПЗ.docx",
+            WorkType.fixFileName("ПЕ-31б_Семенюта КА_ПР.docx", "ПР")
+        )
+        // Другие типы не трогаем.
+        assertEquals(
+            "ПЕ-31б_Семенюта КА_ФТС_ПЗ5.docx",
+            WorkType.fixFileName("ПЕ-31б_Семенюта КА_ФТС_ПЗ5.docx", "ПЗ5")
+        )
     }
 
     // --- подстановка из формы -------------------------------------------

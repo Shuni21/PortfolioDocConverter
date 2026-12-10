@@ -3,11 +3,14 @@ package ru.pdc.app
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import ru.pdc.app.convert.PortfolioProcessor
 import ru.pdc.app.convert.PortfolioProcessor.TreeNode
@@ -72,6 +75,12 @@ class ResultActivity : AppCompatActivity() {
         }
 
         render(directory)
+
+        // Сообщаем, что в именах файлов «ПР» было заменено на «ПЗ».
+        val renamed = live?.renamedCount ?: 0
+        if (savedInstanceState == null && renamed > 0) {
+            toast(getString(R.string.result_renamed, renamed))
+        }
     }
 
     // ------------------------------------------------------------------
@@ -218,22 +227,102 @@ class ResultActivity : AppCompatActivity() {
     }
 
     // ------------------------------------------------------------------
-    // Действия по файлам: перенос и удаление
+    // Действия по файлам: переименование, перенос и удаление
     // ------------------------------------------------------------------
 
     private fun fileActions(relPath: String) {
-        val name = relPath.substringAfterLast('/')
-        val items = arrayOf(
+        val directory = root ?: return
+        val file = File(directory, relPath)
+        val folder = relPath.substringBeforeLast('/', "")
+        val info = buildString {
+            append(getString(R.string.result_file_size, PortfolioProcessor.formatSize(file.length())))
+            if (folder.isNotEmpty()) {
+                append('\n')
+                append(getString(R.string.result_file_folder, folder))
+            }
+        }
+        // Информация о файле и пункты меню показываем одним списком:
+        // AlertDialog не умеет одновременно выводить setMessage и setItems.
+        val rows = listOf(
+            info,
+            getString(R.string.action_rename),
             getString(R.string.action_move),
             getString(R.string.action_delete)
         )
-        AlertDialog.Builder(this)
-            .setTitle(name)
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> moveFile(relPath)
-                    1 -> confirmDeleteFile(relPath)
+        val adapter = object : ArrayAdapter<String>(
+            this,
+            android.R.layout.simple_list_item_1,
+            rows
+        ) {
+            override fun areAllItemsEnabled() = false
+
+            override fun isEnabled(position: Int) = position > 0
+
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = super.getView(position, convertView, parent)
+                val text = view.findViewById<TextView>(android.R.id.text1)
+                val pad = (16 * resources.displayMetrics.density).toInt()
+                text.setPadding(pad, pad / 2, pad, pad / 2)
+                if (position == 0) {
+                    text.setTextColor(ContextCompat.getColor(this@ResultActivity, R.color.text_secondary))
+                    text.textSize = 13f
+                    text.isSingleLine = false
+                } else {
+                    text.setTextColor(ContextCompat.getColor(this@ResultActivity, R.color.text_primary))
+                    text.textSize = 16f
                 }
+                return view
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(file.name)
+            .setAdapter(adapter) { _, which ->
+                when (which) {
+                    1 -> renameFile(relPath)
+                    2 -> moveFile(relPath)
+                    3 -> confirmDeleteFile(relPath)
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun renameFile(relPath: String) {
+        val directory = root ?: return
+        val old = File(directory, relPath)
+        val oldName = old.name
+        val parent = old.parentFile ?: directory
+
+        val field = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT
+            setText(oldName)
+            setSelection(oldName.length)
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.result_rename_file)
+            .setView(field)
+            .setPositiveButton(R.string.action_ok) { _, _ ->
+                val typed = sanitizeName(field.text.toString().trim())
+                if (typed.isBlank()) return@setPositiveButton
+                // Если расширение не указано, оставляем прежнее.
+                val extension = old.extension
+                val newName =
+                    if (extension.isEmpty() || typed.lastIndexOf('.') > 0) typed
+                    else "$typed.$extension"
+                if (newName == oldName) return@setPositiveButton
+                val target = File(parent, newName)
+                if (target.exists()) {
+                    toast(getString(R.string.result_error_exists))
+                    return@setPositiveButton
+                }
+                if (!old.renameTo(target)) {
+                    toast(getString(R.string.result_error_rename))
+                    return@setPositiveButton
+                }
+                render(directory)
             }
             .setNegativeButton(R.string.action_cancel, null)
             .show()

@@ -10,10 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
-import ru.pdc.app.convert.FileNameParser
 import ru.pdc.app.convert.PortfolioProcessor
-import ru.pdc.app.convert.WorkType
-import ru.pdc.app.data.AppSettings
 
 class FormActivity : AppCompatActivity() {
 
@@ -87,15 +84,6 @@ class FormActivity : AppCompatActivity() {
         }
         if (unsupported > 0) {
             messages += getString(R.string.error_not_docx) + " ($unsupported)"
-        }
-
-        // Файлы с типом «ПР» нужно переименовать (правильно — «ПЗ»).
-        val template = AppSettings(this).nameTemplate
-        val rejected = selected.count {
-            WorkType.isRejected(FileNameParser.parse(it.displayName, template).type)
-        }
-        if (rejected > 0) {
-            messages += getString(R.string.form_error_rename, rejected)
         }
 
         if (messages.isEmpty()) hideError() else showError(messages.joinToString("\n"))

@@ -26,7 +26,7 @@
     <string name="form_title">Новое портфолио</string>
     <string name="form_group">Группа</string>
     <string name="form_group_hint">Например: ПЕ-31б</string>
-    <string name="form_fio">Фамилия И.О.</string>
+    <string name="form_fio">Фамилия ИО</string>
     <string name="form_fio_hint">Например: Иванов ИО</string>
     <string name="form_files">Прикрепленные файлы</string>
     <string name="form_add_files">Добавить файлы</string>
@@ -43,6 +43,10 @@
     <string name="convert_pdf">PDF</string>
     <string name="convert_notification_channel">Обработка портфолио</string>
     <string name="convert_notification_title">Конвертация портфолио</string>
+    <string name="convert_notification_done_channel">Готовое портфолио</string>
+    <string name="convert_notification_done_title">Всё готово!</string>
+    <string name="convert_notification_done_text">Портфолио собрано: обработано %1$d из %2$d файлов</string>
+    <string name="convert_notification_renamed">В имени файлов «ПР» заменено на «ПЗ»: %1$d</string>
 
     <!-- Результат -->
     <string name="result_title">Портфолио готово</string>
@@ -53,11 +57,14 @@
     <string name="result_size_before">Было</string>
     <string name="result_size_after">Стало</string>
     <string name="result_tree">Структура папок</string>
-    <string name="result_tree_hint">Нажмите на папку — переименовать, на файл — перенести или удалить</string>
+    <string name="result_tree_hint">Нажмите на папку или файл — переименовать, перенести или удалить</string>
     <string name="result_download">Скачать портфолио</string>
     <string name="result_home">На главную</string>
     <string name="result_move_title">Переместить «%1$s» в папку:</string>
     <string name="result_rename_folder">Переименовать папку</string>
+    <string name="result_rename_file">Переименовать файл</string>
+    <string name="result_file_size">Размер: %1$s</string>
+    <string name="result_file_folder">Папка: %1$s</string>
     <string name="result_rename_hint">Новое название</string>
     <string name="result_delete_file">Удалить файл «%1$s»?</string>
     <string name="result_delete_folder">Удалить папку «%1$s» со всем содержимым?</string>
@@ -67,6 +74,7 @@
     <string name="result_error_delete">Не удалось удалить</string>
     <string name="result_moved">Файл перемещён</string>
     <string name="result_root_folder">Корень портфолио</string>
+    <string name="result_renamed">В имени файлов «ПР» заменено на «ПЗ»: %1$d</string>
 
     <!-- Настройки -->
     <string name="settings_title">Настройки</string>
@@ -89,7 +97,6 @@
     <!-- Ошибки -->
     <string name="error_read_file">Не удалось прочитать файл</string>
     <string name="error_not_docx">Поддерживаются файлы .docx и .pdf</string>
-    <string name="form_error_rename">Нужно переделать: %1$d файл(ов) с типом «ПР» — укажите ПЗ (Практические занятия)</string>
     <string name="error_conversion">Ошибка конвертации</string>
     <string name="error_unknown">Неизвестная ошибка</string>
 </resources>

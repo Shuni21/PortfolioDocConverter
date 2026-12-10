@@ -27,7 +27,9 @@ class PortfolioProcessor(private val context: Context) {
         val name: String,
         val bytesBefore: Long,
         val bytesAfter: Long,
-        val error: String?
+        val error: String?,
+        /** В имени файла «ПР» было заменено на «ПЗ». */
+        val typeRenamed: Boolean = false
     )
 
     data class TreeNode(
@@ -46,7 +48,10 @@ class PortfolioProcessor(private val context: Context) {
         val reports: List<FileReport>,
         val bytesBefore: Long,
         val bytesAfter: Long
-    )
+    ) {
+        /** Сколько файлов получили замену «ПР» на «ПЗ» в имени. */
+        val renamedCount: Int get() = reports.count { it.typeRenamed }
+    }
 
     private val converter = DocxConverter()
 
@@ -131,11 +136,8 @@ class PortfolioProcessor(private val context: Context) {
         }
 
         val parsed = FileNameParser.parse(name, template)
+        // «ПР» в имени автоматически превращаем в «ПЗ».
         val layout = PortfolioLayout.resolve(parsed, group, fio)
-            ?: return FileReport(
-                path = name, name = name, bytesBefore = 0, bytesAfter = 0,
-                error = PortfolioLayout.rejectionMessage(name, parsed.type)
-            )
 
         val temp = File(staging, "src_${System.nanoTime()}.${if (isPdf) "pdf" else "docx"}")
         val before: Long
@@ -154,7 +156,9 @@ class PortfolioProcessor(private val context: Context) {
         // Готовый PDF просто перекладываем в структуру.
         val folder = layout.path.fold(root) { parent, part -> File(parent, sanitize(part)) }
         folder.mkdirs()
-        val baseName = name.replace(Regex("\\.[A-Za-z]{2,8}$"), "")
+        val fixedName = WorkType.fixFileName(name, parsed.type)
+        val typeRenamed = fixedName != name
+        val baseName = fixedName.replace(Regex("\\.[A-Za-z]{2,8}$"), "")
         val target = File(folder, "${sanitize(baseName)}.pdf")
         val relativePath = (layout.path + target.name).joinToString("/")
 
@@ -169,7 +173,8 @@ class PortfolioProcessor(private val context: Context) {
                 name = name,
                 bytesBefore = before,
                 bytesAfter = target.length(),
-                error = null
+                error = null,
+                typeRenamed = typeRenamed
             )
         } catch (error: Exception) {
             target.delete()

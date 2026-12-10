@@ -23,6 +23,8 @@ class FilesAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.name.text = files[position]
+        // Запускает «бегущую строку» для длинных имён.
+        holder.name.isSelected = true
     }
 
     override fun getItemCount() = files.size

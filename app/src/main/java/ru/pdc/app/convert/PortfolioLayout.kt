@@ -11,7 +11,7 @@ package ru.pdc.app.convert
  * - Типа нет или тип неизвестен («Грамота», «НПК», «Сертификат») —
  *   отдельная папка «Награждения» сразу под ФИО,
  *   минуя дисциплины: `Группа/ФИО/Награждения`.
- * - Тип «ПР» → файл нужно переделать ([resolve] возвращает null).
+ * - Тип «ПР» обрабатывается как «ПЗ» (папка «Практические занятия»).
  */
 object PortfolioLayout {
 
@@ -32,15 +32,12 @@ object PortfolioLayout {
      * @param parsed разобранное имя файла
      * @param fallbackGroup группа из формы (когда её нет в имени файла)
      * @param fallbackFio ФИО из формы
-     * @return null — файл нужно переделать
      */
     fun resolve(
         parsed: FileNameParser.ParsedName,
         fallbackGroup: String,
         fallbackFio: String
-    ): Layout? {
-        if (WorkType.isRejected(parsed.type)) return null
-
+    ): Layout {
         val rawDiscipline = parsed.discipline?.takeIf { it.isNotBlank() }
         val rawType = parsed.type?.takeIf { it.isNotBlank() }
         val group = parsed.group?.takeIf { it.isNotBlank() }
@@ -85,9 +82,4 @@ object PortfolioLayout {
             path = listOfNotNull(group, fio, discipline, typeFolder)
         )
     }
-
-    /** Сообщение о файле, который нужно переделать. */
-    fun rejectionMessage(fileName: String, type: String?): String =
-        "Нужно переделать «$fileName»: тип «${type?.trim().orEmpty()}» не используется — " +
-            "укажите ПЗ (Практические занятия)"
 }
