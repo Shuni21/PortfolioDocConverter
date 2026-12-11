@@ -7,23 +7,21 @@
     android:orientation="vertical"
     android:fitsSystemWindows="true">
 
-    <ScrollView
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.Portfolio.Card"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true"
-        android:padding="16dp">
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.Portfolio.Card"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="20dp">
 
                 <!-- Группа -->
                 <TextView
@@ -132,22 +130,26 @@
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvFiles"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="0dp"
                     android:layout_marginTop="8dp"
-                    android:nestedScrollingEnabled="false" />
+                    android:layout_weight="1"
+                    android:nestedScrollingEnabled="true" />
 
-                <!-- Готово -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:paddingTop="14dp"
-                    android:paddingBottom="14dp"
-                    android:text="@string/form_done"
-                    android:textSize="16sp"
-                    style="@style/Widget.Portfolio.Button" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </ScrollView>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Готово -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
+        android:text="@string/form_done"
+        android:textSize="16sp"
+        style="@style/Widget.Portfolio.Button" />
 </LinearLayout>
