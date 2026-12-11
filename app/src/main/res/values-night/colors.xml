@@ -34,4 +34,9 @@
     <color name="last_card_text">#F4F1FF</color>
     <color name="last_card_folder">#7C6CF0</color>
     <color name="last_card_icon">#A6E4FF</color>
+
+    <!-- Фоны адаптивной иконки и экрана загрузки -->
+    <color name="launcher_background">#DBE5E6</color>
+    <color name="splash_background">#17112B</color>
+    <color name="splash_title">#F4F1FF</color>
 </resources>

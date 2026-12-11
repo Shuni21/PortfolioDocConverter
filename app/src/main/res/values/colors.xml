@@ -38,4 +38,11 @@
     <color name="last_card_text">#FFFFFF</color>
     <color name="last_card_folder">#FFFFFF</color>
     <color name="last_card_icon">#FFFFFF</color>
+
+    <!-- Фон адаптивной иконки приложения -->
+    <color name="launcher_background">#DBE5E6</color>
+
+    <!-- Фон и текст экрана загрузки для светлой темы -->
+    <color name="splash_background">#DCE4E6</color>
+    <color name="splash_title">#17262B</color>
 </resources>

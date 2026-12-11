@@ -22,6 +22,26 @@
 
     <style name="Theme.PortfolioDocConverter" parent="Base.Theme.PortfolioDocConverter" />
 
+    <!-- Тема экрана загрузки с иконкой и названием -->
+    <style name="Theme.PortfolioDocConverter.Splash" parent="Theme.PortfolioDocConverter">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- Стартовый экран: иконка приложения, пока приложение загружается -->
+    <style name="Theme.PortfolioDocConverter.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.PortfolioDocConverter.Splash</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
     <!-- Кнопка-акцент (голубая, как на макетах) -->
     <style name="Widget.Portfolio.Button" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/accent_blue</item>
